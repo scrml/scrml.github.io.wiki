@@ -1,0 +1,1 @@
+Talk about GRML. This is going to be pretty much the paper but in markdown instead of tex/pdf, maybe reworded to be less formal.
