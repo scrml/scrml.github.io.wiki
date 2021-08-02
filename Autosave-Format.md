@@ -11,10 +11,9 @@ firstChildPageId secondChildPageId ... lastChildPageId
 
 # Graph
 
-Graphs save their members. The file starts by saying how many members it has, then it lists the members each on a new line. Members save their type first, then their children by name then id, then a tab character `\t`. The member id can be determined by which line contains the member's information. Any further information for the member can be placed after the tab.
+Graphs save their members. The file lists the members each on a new line. Members save their type and name first, then their children by childName and id, then a tab character `\t`. The member id can be determined by which line contains the member's information. Any extended information for the member can be placed after the tab.
 ```
-3                          // number of children
-1\t                        // member 0 is type 1
-1\t                        // member 1 is type 1
-2 first 1 second 0\t       // member 2 is type 2 and has a child named first (member 1) and a child named second (member 0)
+1 A\t                        // member 0 (A) is type 1
+1 B\t                        // member 1 (B) is type 1
+2  AeB first 1 second 0\t    // member 2 (AeB) is type 2 and has a child named first (B) and a child named second (A)
 ```
