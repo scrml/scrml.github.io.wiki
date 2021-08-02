@@ -15,5 +15,5 @@ Graphs save their members. The file lists the members each on a new line. Member
 ```
 1 A\t                        // member 0 (A) is type 1
 1 B\t                        // member 1 (B) is type 1
-2  AeB first 1 second 0\t    // member 2 (AeB) is type 2 and has a child named first (B) and a child named second (A)
+2 AeB first 1 second 0\t    // member 2 (AeB) is type 2 and has a child named first (B) and a child named second (A)
 ```
