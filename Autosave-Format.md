@@ -20,12 +20,13 @@ firstPageId secondPageId ... lastPageId
 
 ## Statement
 
-Statement files start with the page format where the first line is `statement`. Appended to the end of this is the output of the graph save.
+Statement files start with the page format where the first line is `statement`. After the `o/c` line is a `i/o` line for whether this statement is in the universe or not. Appended to the end of this is the output of the graph save.
 ```
 statement
 statementName
 statement nickname
 o/c
+i/o                         //(in or out of the universe)
 ...graph file
 ```
 
