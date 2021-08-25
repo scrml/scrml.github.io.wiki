@@ -12,4 +12,4 @@ Calling `flushErase` fills in the holes introduced by `preErase`. There are two 
 
 # Usage Notes
 
-Care must be taken with the order of things here. The item ids are considered volatile while the idManager is flushing, so postpone the flush call until after all the items have been processed with whatever process is occurring. Also, make sure to use the set id call to update every place where the id is stored. Normally this would be a job for varManager but varManager itself uses an idManager so id reassigning must be done directly.
+Care must be taken with the order of things here. The item ids are considered volatile while the idManager is flushing, so postpone the flush call until after all the items have been processed with whatever process is occurring. Also, make sure to use the set id call to update every place where the id is stored. This can be done directly or with a varManager.
