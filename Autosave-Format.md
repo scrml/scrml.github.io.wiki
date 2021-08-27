@@ -32,11 +32,11 @@ i/o                         //(in or out of the universe)
 
 # Graph
 
-Graphs save their members. The file opens with a count of the members, so as to distinguish the members from any further information which can be appended after the members. Each member gets a new line. Members save their type and name first, then their children by childName and id, all space separated. The member id can be determined by which line contains the member's information. If any further information is to be stored on the member line, the list of children can be terminated by a tab character `\t`.
+Graphs save their members. The file opens with a count of the members, so as to distinguish the members from any further information which can be appended after the members. Each member gets a new line. Members save their type and name first, and the first time a type is encountered it is given a name. Then the member lists its children by childName and id, all space separated. The member id can be determined by which line contains the member's information. If any further information is to be stored on the member line, the list of children can be terminated by a tab character `\t`.
 ```
-3                         // there are 3 members
-A 1                       // member 0 (A) is type 1 and has no children
-B 1\t ...more info        // member 1 (B) is type 1, has no children, and has more information
-AeB 2 first 1 second 0    // member 2 (AeB) is type 2 and has a child named first (B) and a child named second (A)
-...                       // any further information about the graph
+3                                // there are 3 members
+A 1 Set                          // member 0 (A) is type 1 and has no children, and type 1 is named Set
+B 1\t...more info                // member 1 (B) is type 1, has no children, and has more information
+AeB 2 Equals first 1 second 0    // member 2 (AeB) is type 2 (Equals) and has a child named first (B) and a child named second (A)
+...                              // any further information about the graph
 ```
