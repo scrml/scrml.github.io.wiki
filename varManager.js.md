@@ -8,7 +8,7 @@ The easiest way to do anything is to not do it. Alice doesn't need to know Bob's
 
 This dynamic access is fine for personal relationships, but suppose that Bob decides to move into an apartment which Alice owns, so she becomes his landlord. She has to write up a rental agreement contract. The contract is a static name-based document. It can't refer to the `person` Bob, it can only use his `name`. "Fine" thinks Alice, "I'll just write down 'Bob' in the contract and all will be well." And she did, and all was well.
 
-One day Bob decides he actually wants his name to Rob. For his personal relationships all he has to do is change his `name` value to "Rob." This does not affect Alice in any way, since she knows him as a person and not as a name. There is no change on her end. he just responds differently when she asks him what his name is.
+One day Bob decides he actually wants his name to Rob. For his personal relationships all he has to do is change his `name` value to "Rob." This does not affect Alice in any way, since she knows him as a person and not as a name. There is no change on her end, he just responds differently when she asks him what his name is.
 
 The situation with the rental contract is not so simple. When Bob changes his name to Rob, the contract will no longer be valid unless the name is changed there. Whose job is it to do this? We say it is Rob's job, since it's his name which is changing. When Bob changes his name to Rob he has to go to the contract and change the name there.
 
@@ -45,14 +45,27 @@ The variable's name `varName` itself will never change. Every variable managed b
 
 This is basically the previous example with the rental contract. It looks like
 ```
-manager.linkProperty(varName, object, property);
+manager.linkProperty(varName, object[, property]);
 ```
 
-The manager stores this link in the list of linked objects for the `varName` variable, then sets `object[property]` to the value of the variable `varName`.
+Property is an optional variable which defaults to `varName`.
 
-Any time `varName`'s value is changed, the manager will update `object[property]` to the new value.
+The manager stores this link in the list of linked objects for the `varName` variable, then sets `object[property]` to the value of the variable `varName`. Any time `varName`'s value is changed, the manager will update `object[property]` to the new value.
 
-This function returns an unlinking function `unlink()` which, when called, tells the manager to forget this link. This is for avoiding memory leaks.
+This function `linkProperty` returns an unlinking function which, when called, tells the manager to forget this link. This is for avoiding memory leaks. The returned object is not actually the unlinking function directly but an object with more information too. The returned object has an unlink function which does the unlinking. The way to link and unlink is like this:
+
+```
+// obj is some object and we are managing its name
+
+obj.unlinkName = manager.linkProperty("name", obj);
+
+// now obj.name is the managed value of "name"
+
+// if we want to unlink this we call
+
+obj.unlinkName.unlink();
+
+```
 
 ### Listener
 
@@ -63,6 +76,60 @@ manager.linkListener(varName, listener[, fireWith])
 
 When the variable `varName`'s value is changed to `newValue`, `listener(newValue)` is called.
 
-If the optional value `fireWith` is given then the manager will call `listener(value, fireWith)` upon linking, where `value` is the current value of the variable `varName`. This is the listener equivalent of initializing `object[property]` for object property links.
+If the optional value `fireWith` is given then the manager will call `listener(value, fireWith)` upon linking, where `value` is the current value of the variable `varName`. This is the listener equivalent of initializing `object[property]` for object property links. Also the manager will instead call `listener(newValue, fireWith)` whenever the value is changed.
 
-This function `linkListener` also returns an unlinking function `unlink()` to avoid memory leaks.
+This function `linkListener` also returns an unlinking function to avoid memory leaks with the same syntax as from `linkProperty`.
+
+# Example in Action
+
+Here is the contract example from above but in action.
+
+```
+function newPerson(name) {
+    let person = {};
+    person.manager = newVarManager();
+    person.manager.setVarValue("name", name);
+    person.manager.linkProperty("name", person);
+    return person;
+}
+
+// make Alice and Bob
+let Alice = newPerson("Alice"), Bob = newPerson("Bob");
+
+// Alice.name == "Alice" and Bob.name == "Bob"
+
+// start the living arrangement
+let contract = {
+    tenant: "Bob",
+    rent: "reasonable",
+    terminationClause: function terminateContract() {
+        console.log("contract terminated");
+    }
+}
+
+// Bob has to remember that his name is on the contract and he has to modify the termination clause accordingly
+{
+    let oldTermination = contract.terminationClause;
+    let unlinkFromContract = Bob.manager.linkProperty("name", contract, "tenant");
+    // contract.tenant is reassigned to "Bob" but that's what it was already
+    
+    // modify contract
+    contract.terminationClause = function() {
+        unlinkFromContract.unlink();
+        oldTermination();
+    }
+}
+
+// now Bob has linked his name into the contract. Let's change Bob's name
+Bob.manager.setVarValue("name", "Rob");
+
+// Bob.name == "Rob" and contract.tenant == "Rob"
+
+// Alice raises the rent
+contract.rent = "unreasonable";
+
+// Rob can't afford it so is evicted
+contract.terminationClause(); // logged "contract terminated"
+```
+
+After this is executed Bob's (aka Rob's) manager no longer remembers the contract, so memory is not leaked there. In actual code there are a few more complications but this example shows the main features of a varManager.
